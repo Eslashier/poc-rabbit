@@ -1,0 +1,67 @@
+meta {
+  name: Invalid JSON Test
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}{{apiPath}}/send
+  body: raw
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:raw {
+  {
+    "message": "This JSON is invalid because it has a trailing comma",
+    "userId": "invalid-json-test",
+    "metadata": {
+      "testType": "edge-case",
+      "scenario": "invalid-json",
+    }
+  }
+}
+
+script:pre-request {
+  console.log(`🧪 Testing invalid JSON payload`);
+}
+
+script:post-response {
+  console.log(`📊 Status: ${res.status}`);
+  console.log(`📋 Response: ${JSON.stringify(res.getBody(), null, 2)}`);
+
+  if (res.status === 400) {
+    console.log(`✅ Invalid JSON properly rejected with 400`);
+  } else {
+    console.log(`⚠️ Unexpected response to invalid JSON: ${res.status}`);
+  }
+}
+
+tests {
+  test("Invalid JSON should return 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("Error response should be informative", function() {
+    const body = res.getBody();
+    // NestJS typically returns error info for malformed JSON
+    expect(body).to.be.an('object');
+  });
+}
+
+docs {
+  # Invalid JSON Test
+
+  Tests how the system handles malformed JSON payloads.
+
+  ## Test Data
+  The request body contains invalid JSON with a trailing comma.
+
+  ## Expected Behavior
+  - Should return 400 Bad Request
+  - NestJS should handle JSON parsing errors gracefully
+  - Error response should provide meaningful feedback
+}

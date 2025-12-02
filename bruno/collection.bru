@@ -1,0 +1,53 @@
+headers {
+  Content-Type: application/json
+  Accept: application/json
+}
+
+auth {
+  mode: none
+}
+
+script:pre-request {
+  // Generate dynamic test data
+  const randomId = Math.random().toString(36).substring(2, 15);
+  const timestamp = new Date().toISOString();
+
+  bru.setVar("randomId", randomId);
+  bru.setVar("currentTimestamp", timestamp);
+}
+
+script:post-response {
+  // Common response validation
+  if (res.status === 200) {
+    console.log("✅ Request successful");
+
+    const body = res.getBody();
+    if (body.id && body.status && body.message) {
+      console.log(`📦 Message ID: ${body.id}`);
+      console.log(`📊 Status: ${body.status}`);
+      console.log(`💬 Response: ${body.message}`);
+    }
+  } else {
+    console.log(`❌ Request failed with status: ${res.status}`);
+  }
+}
+
+docs {
+  # Redis Message Broker API Collection
+
+  This Bruno collection provides comprehensive testing for the Redis Message Broker NestJS application.
+
+  ## Setup
+  1. Ensure Redis is running: `docker-compose up -d`
+  2. Start the NestJS app: `npm run start:dev`
+  3. Use the `local` environment for testing
+
+  ## Available Endpoints
+  - POST /api/send - Send general user messages
+  - POST /api/send/notification - Send notification messages
+
+  ## Environment Variables
+  - `baseUrl`: Application base URL (default: http://localhost:3000)
+  - `testUserId`: Default user ID for testing
+  - `randomId`: Auto-generated random ID for each request
+}

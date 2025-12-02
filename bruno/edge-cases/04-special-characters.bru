@@ -1,0 +1,100 @@
+meta {
+  name: Special Characters Test
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}{{apiPath}}/send
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "Testing special chars: 🚀💬📦 åäö ñü 中文 العربية русский \\n\\t\\r\"'<>&",
+    "userId": "special-chars-用户-{{randomId}}",
+    "metadata": {
+      "testType": "edge-case",
+      "scenario": "special-characters",
+      "unicodeTest": "✅🔥💯",
+      "multilingual": {
+        "english": "Hello World",
+        "chinese": "你好世界",
+        "arabic": "مرحبا بالعالم",
+        "russian": "Привет мир",
+        "japanese": "こんにちは世界",
+        "emoji": "🌍🌎🌏"
+      },
+      "specialChars": {
+        "quotes": "\"'`",
+        "symbols": "<>&",
+        "escapes": "\\n\\t\\r",
+        "math": "±×÷≠≤≥∞",
+        "currency": "$€£¥₹"
+      }
+    }
+  }
+}
+
+script:pre-request {
+  console.log(`🧪 Testing special characters and Unicode`);
+  console.log(`🌐 Including multilingual content and emojis`);
+}
+
+script:post-response {
+  console.log(`📊 Status: ${res.status}`);
+
+  if (res.status === 200) {
+    const body = res.getBody();
+    console.log(`✅ Special characters handled successfully`);
+    console.log(`📦 Message ID: ${body.id}`);
+    console.log(`🌐 Unicode content processed correctly`);
+  } else {
+    console.log(`❌ Special characters caused issues: ${res.status}`);
+    console.log(`📋 Response: ${JSON.stringify(res.getBody(), null, 2)}`);
+  }
+}
+
+tests {
+  test("Special characters should be handled", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Unicode content should not cause errors", function() {
+    const body = res.getBody();
+    expect(body.status).to.equal('sent');
+  });
+
+  test("Message ID should be generated normally", function() {
+    const body = res.getBody();
+    expect(body.id).to.be.a('string');
+    expect(body.id).to.match(/^msg_/);
+  });
+
+  test("Response time should be normal", function() {
+    expect(res.getResponseTime()).to.be.below(2000);
+  });
+}
+
+docs {
+  # Special Characters Test
+
+  Tests how the system handles various special characters, Unicode content, and multilingual data.
+
+  ## Test Content
+  - Emojis and Unicode symbols
+  - Multilingual text (Chinese, Arabic, Russian, Japanese)
+  - Special HTML/JSON characters (<>&"')
+  - Escape sequences (\\n\\t\\r)
+  - Mathematical and currency symbols
+
+  ## Expected Behavior
+  - All Unicode content should be preserved
+  - Redis should handle UTF-8 encoding correctly
+  - Consumer should log special characters without issues
+  - No data corruption or encoding problems
+
+  ## Important
+  This tests the full UTF-8 pipeline through NestJS → Redis → Consumer.
+}

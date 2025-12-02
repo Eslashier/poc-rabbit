@@ -1,0 +1,139 @@
+meta {
+  name: Concurrent Mixed Messages
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}{{apiPath}}/{{endpointType}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "{{messageType}} message from concurrent test - ID: {{concurrentId}}",
+    "userId": "concurrent-{{userType}}-{{randomId}}",
+    "metadata": {
+      "testType": "concurrent-mixed",
+      "messageCategory": "{{messageType}}",
+      "userType": "{{userType}}",
+      "concurrentId": "{{concurrentId}}",
+      "priority": "{{priority}}",
+      "timestamp": "{{currentTimestamp}}",
+      "testData": {
+        "simulatedLoad": true,
+        "concurrencyTest": true,
+        "messageIndex": "{{messageIndex}}"
+      }
+    }
+  }
+}
+
+script:pre-request {
+  // Randomly choose between different message types and endpoints
+  const messageTypes = ['urgent', 'normal', 'info', 'alert', 'system'];
+  const userTypes = ['admin', 'user', 'guest', 'moderator', 'system'];
+  const priorities = ['high', 'normal', 'low'];
+  const endpoints = ['send', 'send/notification'];
+
+  const messageType = messageTypes[Math.floor(Math.random() * messageTypes.length)];
+  const userType = userTypes[Math.floor(Math.random() * userTypes.length)];
+  const priority = priorities[Math.floor(Math.random() * priorities.length)];
+  const endpointType = endpoints[Math.floor(Math.random() * endpoints.length)];
+  const concurrentId = `concurrent-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+  const messageIndex = Math.floor(Math.random() * 100) + 1;
+
+  bru.setVar("messageType", messageType);
+  bru.setVar("userType", userType);
+  bru.setVar("priority", priority);
+  bru.setVar("endpointType", endpointType);
+  bru.setVar("concurrentId", concurrentId);
+  bru.setVar("messageIndex", messageIndex);
+
+  console.log(`📦 Sending ${messageType} message to ${endpointType} endpoint`);
+  console.log(`👤 User type: ${userType}, Priority: ${priority}`);
+  console.log(`🆔 Concurrent ID: ${concurrentId}`);
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const body = res.getBody();
+    const messageType = bru.getVar("messageType");
+    const endpointType = bru.getVar("endpointType");
+    const priority = bru.getVar("priority");
+
+    console.log(`✅ ${messageType} message sent successfully to ${endpointType}`);
+    console.log(`📦 Message ID: ${body.id}`);
+    console.log(`⚡ Priority: ${priority}`);
+    console.log(`⏱️ Response time: ${res.getResponseTime()}ms`);
+
+    // Track different message types
+    if (endpointType === 'send/notification') {
+      bru.setVar("lastNotificationId", body.id);
+    } else {
+      bru.setVar("lastMessageId", body.id);
+    }
+  } else {
+    console.log(`❌ Concurrent message failed: ${res.status}`);
+    console.log(`🔍 Message type: ${bru.getVar("messageType")}`);
+    console.log(`🔍 Endpoint: ${bru.getVar("endpointType")}`);
+  }
+}
+
+tests {
+  test("Response status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Response time is acceptable under concurrent load", function() {
+    expect(res.getResponseTime()).to.be.below(3000);
+  });
+
+  test("Message ID format matches endpoint type", function() {
+    const body = res.getBody();
+    const endpointType = bru.getVar("endpointType");
+
+    if (endpointType === 'send/notification') {
+      expect(body.id).to.match(/^notif_/);
+    } else {
+      expect(body.id).to.match(/^msg_/);
+    }
+  });
+
+  test("Response message matches endpoint", function() {
+    const body = res.getBody();
+    const endpointType = bru.getVar("endpointType");
+
+    if (endpointType === 'send/notification') {
+      expect(body.message).to.equal('Notification sent successfully');
+    } else {
+      expect(body.message).to.equal('Message sent successfully');
+    }
+  });
+}
+
+docs {
+  # Concurrent Mixed Messages
+
+  This request simulates concurrent mixed workload by randomly selecting:
+  - Message types (urgent, normal, info, alert, system)
+  - User types (admin, user, guest, moderator, system)
+  - Priority levels (high, normal, low)
+  - Endpoints (send vs send/notification)
+
+  ## Usage
+  Run this request multiple times concurrently to simulate real-world mixed traffic.
+
+  ## Test Purpose
+  - Test system behavior under mixed concurrent load
+  - Verify both endpoints handle concurrent requests
+  - Ensure Redis can process different message patterns simultaneously
+  - Test random data variations
+
+  ## Expected Behavior
+  - All requests should succeed (200 status)
+  - Response times should remain reasonable under load
+  - Different message types should be processed correctly
+  - No conflicts between different endpoint types
+}

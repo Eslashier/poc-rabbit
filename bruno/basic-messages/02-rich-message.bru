@@ -1,0 +1,91 @@
+meta {
+  name: Send Rich Message
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}{{apiPath}}/send
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "This is a rich message with user context and metadata",
+    "userId": "{{testUserId}}-{{randomId}}",
+    "metadata": {
+      "priority": "high",
+      "category": "user-action",
+      "source": "bruno-test",
+      "tags": ["test", "rich-message", "priority"],
+      "sessionId": "session-{{randomId}}",
+      "requestedAt": "{{currentTimestamp}}"
+    }
+  }
+}
+
+script:pre-request {
+  const userId = `user-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+  const sessionId = `session-${Date.now()}`;
+
+  bru.setVar("dynamicUserId", userId);
+  bru.setVar("sessionId", sessionId);
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const body = res.getBody();
+    console.log(`✅ Rich message sent successfully`);
+    console.log(`📦 Message ID: ${body.id}`);
+    console.log(`👤 User ID: ${bru.getVar("dynamicUserId")}`);
+    console.log(`📊 Status: ${body.status}`);
+
+    // Store for potential follow-up tests
+    bru.setVar("lastRichMessageId", body.id);
+    bru.setVar("lastUserId", bru.getVar("dynamicUserId"));
+  } else {
+    console.log(`❌ Failed to send rich message: ${res.status}`);
+    console.log(res.getBody());
+  }
+}
+
+tests {
+  test("Response status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Response contains message ID", function() {
+    const body = res.getBody();
+    expect(body.id).to.be.a('string');
+    expect(body.id).to.match(/^msg_/);
+  });
+
+  test("Message sent successfully", function() {
+    const body = res.getBody();
+    expect(body.status).to.equal('sent');
+    expect(body.message).to.equal('Message sent successfully');
+  });
+
+  test("Timestamp is valid", function() {
+    const body = res.getBody();
+    expect(body.timestamp).to.be.a('string');
+    expect(new Date(body.timestamp)).to.be.instanceOf(Date);
+  });
+}
+
+docs {
+  # Send Rich Message
+
+  This request sends a comprehensive message with userId and metadata to test full DTO capabilities.
+
+  ## Request Body
+  - `message`: Descriptive message text
+  - `userId`: Dynamic user identifier
+  - `metadata`: Complex object with multiple fields including priority, category, tags, etc.
+
+  ## Expected Response
+  - Status: 200
+  - Body: MessageResponseDto with generated message ID starting with 'msg_'
+  - Consumer should process this message and log it in the application
+}

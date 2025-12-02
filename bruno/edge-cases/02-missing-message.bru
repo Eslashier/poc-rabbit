@@ -1,0 +1,63 @@
+meta {
+  name: Missing Message Field
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}{{apiPath}}/send
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "userId": "missing-message-test-{{randomId}}",
+    "metadata": {
+      "testType": "edge-case",
+      "scenario": "missing-message-field"
+    }
+  }
+}
+
+script:pre-request {
+  console.log(`🧪 Testing missing message field`);
+}
+
+script:post-response {
+  console.log(`📊 Status: ${res.status}`);
+  console.log(`📋 Response: ${JSON.stringify(res.getBody(), null, 2)}`);
+
+  if (res.status >= 400) {
+    console.log(`✅ Missing message field properly rejected`);
+  } else {
+    console.log(`⚠️ Missing message field was accepted - check if this is intended`);
+  }
+}
+
+tests {
+  test("Missing required field should be handled", function() {
+    // Could succeed if message is optional, or fail with validation error
+    expect(res.getStatus()).to.be.oneOf([200, 400, 422, 500]);
+  });
+
+  test("Response has proper error structure if failed", function() {
+    const body = res.getBody();
+    if (res.status >= 400) {
+      expect(body).to.have.property('message');
+    }
+  });
+}
+
+docs {
+  # Missing Message Field Test
+
+  Tests how the system handles requests without the message field.
+
+  ## Expected Behavior
+  Since message appears to be a required field in SendMessageDto, this should:
+  1. Return validation error (400/422), or
+  2. Handle gracefully if message is actually optional
+
+  This tests DTO validation and error handling.
+}

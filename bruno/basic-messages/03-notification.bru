@@ -1,0 +1,102 @@
+meta {
+  name: Send Notification
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}{{apiPath}}/send/notification
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "🚀 Your order #{{randomId}} has been shipped! Track it with code: SHIP-{{randomId}}",
+    "userId": "customer-{{testUserId}}-{{randomId}}",
+    "metadata": {
+      "type": "shipping-notification",
+      "orderId": "ORD-{{randomId}}",
+      "trackingCode": "SHIP-{{randomId}}",
+      "priority": "normal",
+      "channel": "email",
+      "deliveryMethod": "express",
+      "estimatedDelivery": "2024-01-15T10:00:00Z"
+    }
+  }
+}
+
+script:pre-request {
+  const orderId = `ORD-${Date.now()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+  const trackingCode = `SHIP-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+  const customerId = `customer-${Date.now()}`;
+
+  bru.setVar("orderId", orderId);
+  bru.setVar("trackingCode", trackingCode);
+  bru.setVar("customerId", customerId);
+
+  console.log(`📦 Sending notification for order: ${orderId}`);
+  console.log(`🚚 Tracking code: ${trackingCode}`);
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const body = res.getBody();
+    console.log(`✅ Notification sent successfully`);
+    console.log(`📦 Notification ID: ${body.id}`);
+    console.log(`📧 Type: Shipping notification`);
+    console.log(`👤 Customer: ${bru.getVar("customerId")}`);
+    console.log(`📊 Status: ${body.status}`);
+
+    // Store notification ID for tracking
+    bru.setVar("lastNotificationId", body.id);
+  } else {
+    console.log(`❌ Failed to send notification: ${res.status}`);
+    console.log(res.getBody());
+  }
+}
+
+tests {
+  test("Response status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Notification ID format is correct", function() {
+    const body = res.getBody();
+    expect(body.id).to.be.a('string');
+    expect(body.id).to.match(/^notif_/);
+  });
+
+  test("Success message is correct", function() {
+    const body = res.getBody();
+    expect(body.message).to.equal('Notification sent successfully');
+  });
+
+  test("Status is sent", function() {
+    const body = res.getBody();
+    expect(body.status).to.equal('sent');
+  });
+
+  test("Response time is reasonable", function() {
+    expect(res.getResponseTime()).to.be.below(1000);
+  });
+}
+
+docs {
+  # Send Notification
+
+  This request tests the notification endpoint with shipping notification data.
+
+  ## Request Body
+  - `message`: Rich notification message with emojis and dynamic content
+  - `userId`: Customer identifier
+  - `metadata`: Shipping-specific metadata including order ID, tracking code, delivery info
+
+  ## Expected Response
+  - Status: 200
+  - Body: MessageResponseDto with notification ID starting with 'notif_'
+  - Message should be processed by the notification consumer pattern
+
+  ## Consumer Behavior
+  The consumer should receive this on the 'notification.send' pattern and log processing information.
+}
