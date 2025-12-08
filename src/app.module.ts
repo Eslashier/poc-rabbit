@@ -1,11 +1,21 @@
 import { Module } from '@nestjs/common';
-import { RedisModule } from './redis/redis.module';
-import { ProducerController } from './producer/producer.controller';
-import { ConsumerController } from './consumer/consumer.controller';
+import { QueuesModule } from './queues/queues.module';
+import { BullMQProducerController } from './producer/bullmq-producer.controller';
+import {
+  MessagesProcessor,
+  NotificationsProcessor,
+  TasksProcessor,
+  SystemEventsProcessor,
+} from './consumer/bullmq-processors.service';
 
 @Module({
-  imports: [RedisModule],
-  controllers: [ProducerController, ConsumerController],
-  providers: [],
+  imports: [QueuesModule],
+  controllers: [BullMQProducerController],
+  providers: [
+    MessagesProcessor,
+    NotificationsProcessor,
+    TasksProcessor,
+    SystemEventsProcessor,
+  ],
 })
 export class AppModule {}

@@ -1,0 +1,36 @@
+meta {
+  name: 01 Send Message via BullMQ
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/bullmq/send
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "Hello from BullMQ!",
+    "priority": "normal",
+    "metadata": {
+      "source": "test",
+      "type": "user-message"
+    }
+  }
+}
+
+docs {
+  # Send Message via BullMQ
+
+  This endpoint adds a message to the BullMQ messages queue.
+
+  ## Features
+  - Automatic job ID generation
+  - 3 retry attempts with exponential backoff
+  - Message queuing with persistence
+
+  ## Response
+  Returns the message ID and job ID for tracking.
+}

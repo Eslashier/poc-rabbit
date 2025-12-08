@@ -1,0 +1,42 @@
+meta {
+  name: 04 Send System Event via BullMQ
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/bullmq/send/system-event
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "System health check completed",
+    "priority": "normal",
+    "metadata": {
+      "source": "monitoring",
+      "type": "system-event",
+      "status": "healthy",
+      "metrics": {
+        "cpu": 45,
+        "memory": 68,
+        "disk": 52
+      }
+    }
+  }
+}
+
+docs {
+  # Send System Event via BullMQ
+
+  This endpoint adds a system event to the BullMQ system-events queue.
+
+  ## Features
+  - 3 retry attempts with exponential backoff
+  - Ideal for system monitoring and logging
+  - Event tracking and analytics
+
+  ## Response
+  Returns the event ID and job ID for tracking.
+}

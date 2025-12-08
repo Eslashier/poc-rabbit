@@ -1,0 +1,38 @@
+meta {
+  name: 03 Send Task via BullMQ
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/bullmq/send/task
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "Process large dataset",
+    "priority": "normal",
+    "metadata": {
+      "source": "scheduler",
+      "type": "task",
+      "dataset": "users_2024",
+      "operation": "export"
+    }
+  }
+}
+
+docs {
+  # Send Task via BullMQ
+
+  This endpoint adds a task to the BullMQ tasks queue.
+
+  ## Features
+  - 5 retry attempts with exponential backoff (2000ms delay)
+  - Designed for long-running tasks
+  - Task persistence and tracking
+
+  ## Response
+  Returns the task ID and job ID for tracking.
+}

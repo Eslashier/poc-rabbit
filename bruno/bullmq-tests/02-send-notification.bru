@@ -1,0 +1,37 @@
+meta {
+  name: 02 Send Notification via BullMQ
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/bullmq/send/notification
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "Important notification from BullMQ!",
+    "priority": "high",
+    "metadata": {
+      "source": "system",
+      "type": "notification",
+      "urgent": true
+    }
+  }
+}
+
+docs {
+  # Send Notification via BullMQ
+
+  This endpoint adds a notification to the BullMQ notifications queue.
+
+  ## Features
+  - Higher priority processing (priority: 1)
+  - 3 retry attempts with exponential backoff
+  - Ideal for time-sensitive notifications
+
+  ## Response
+  Returns the notification ID and job ID for tracking.
+}

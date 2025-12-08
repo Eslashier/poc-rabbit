@@ -7,7 +7,7 @@ export class SendMessageDto {
 
 export class MessageResponseDto {
   id: string;
-  status: 'sent' | 'processed' | 'failed';
+  status: 'sent' | 'processed' | 'failed' | 'queued';
   message: string;
   timestamp: Date;
 }
