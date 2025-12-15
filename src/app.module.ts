@@ -1,21 +1,24 @@
 import { Module } from '@nestjs/common';
-import { QueuesModule } from './queues/queues.module';
-import { BullMQProducerController } from './producer/bullmq-producer.controller';
-import {
-  MessagesProcessor,
-  NotificationsProcessor,
-  TasksProcessor,
-  SystemEventsProcessor,
-} from './consumer/bullmq-processors.service';
+import { ConfigModule } from '@nestjs/config';
+import { DatabaseModule } from './database/database.module';
+import { CountriesModule } from './countries/countries.module';
+import { StatesModule } from './states/states.module';
+import { CitiesModule } from './cities/cities.module';
+import { AirportsModule } from './airports/airports.module';
+import { MeilisearchModule } from './meilisearch/meilisearch.module';
 
 @Module({
-  imports: [QueuesModule],
-  controllers: [BullMQProducerController],
-  providers: [
-    MessagesProcessor,
-    NotificationsProcessor,
-    TasksProcessor,
-    SystemEventsProcessor,
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
+    DatabaseModule,
+    CountriesModule,
+    StatesModule,
+    CitiesModule,
+    AirportsModule,
+    MeilisearchModule,
   ],
 })
 export class AppModule {}

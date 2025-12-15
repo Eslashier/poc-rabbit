@@ -1,0 +1,15 @@
+meta {
+  name: List Indexes
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/search/indexes
+  body: none
+  auth: none
+}
+
+docs {
+  Lista todos los índices disponibles en Meilisearch con su información (número de documentos, etc.)
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Search Airports
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/search/airports?q=bog
+  body: none
+  auth: none
+}
+
+params:query {
+  q: bog
+}
+
+docs {
+  Busca aeropuertos usando Meilisearch. Cambia el parámetro 'q' para buscar diferentes aeropuertos.
+
+  Ejemplos:
+  - ?q=bog (Bogotá)
+  - ?q=jfk (New York)
+  - ?q=lax (Los Angeles)
+}

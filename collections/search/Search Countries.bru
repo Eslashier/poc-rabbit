@@ -1,0 +1,24 @@
+meta {
+  name: Search Countries
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/search/countries?q=colombia
+  body: none
+  auth: none
+}
+
+params:query {
+  q: colombia
+}
+
+docs {
+  Busca países usando Meilisearch. Cambia el parámetro 'q' para buscar diferentes países.
+
+  Ejemplos:
+  - ?q=colombia
+  - ?q=united states
+  - ?q=argentina
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Sync Countries
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/search/sync-countries
+  body: none
+  auth: none
+}
+
+docs {
+  Sincroniza solo los países de PostgreSQL a Meilisearch
+}

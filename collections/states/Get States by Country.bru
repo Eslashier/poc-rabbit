@@ -1,0 +1,17 @@
+meta {
+  name: Get States by Country
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/states/country/48
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene todos los estados/departamentos de un país específico.
+
+  Ejemplo: /states/country/48 (Estados de Colombia)
+}

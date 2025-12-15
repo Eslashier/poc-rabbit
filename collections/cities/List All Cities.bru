@@ -1,0 +1,16 @@
+meta {
+  name: List All Cities
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/cities
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene todas las ciudades desde PostgreSQL con sus relaciones (país y estado).
+  ADVERTENCIA: Este endpoint puede devolver muchos datos (150,000+ registros)
+}

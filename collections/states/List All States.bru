@@ -1,0 +1,15 @@
+meta {
+  name: List All States
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/states
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene todos los estados/departamentos desde PostgreSQL con sus relaciones
+}

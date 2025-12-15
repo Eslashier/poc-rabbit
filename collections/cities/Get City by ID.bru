@@ -1,0 +1,17 @@
+meta {
+  name: Get City by ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/cities/149237
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene una ciudad específica por su ID con sus relaciones.
+
+  Ejemplo: /cities/149237 (Bogotá D.C., Colombia)
+}

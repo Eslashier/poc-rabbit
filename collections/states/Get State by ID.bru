@@ -1,0 +1,17 @@
+meta {
+  name: Get State by ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/states/2894
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene un estado/departamento específico por su ID con sus relaciones.
+
+  Ejemplo: /states/2894 (Antioquia, Colombia)
+}

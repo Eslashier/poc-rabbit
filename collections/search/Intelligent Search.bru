@@ -1,0 +1,31 @@
+meta {
+  name: Intelligent Search
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/search/intelligent?q=capital de colombia
+  body: none
+  auth: none
+}
+
+params:query {
+  q: capital de colombia
+}
+
+docs {
+  Búsqueda inteligente usando lenguaje natural con procesamiento LLM.
+
+  El LLM analiza la consulta y determina qué tipo de búsqueda realizar.
+
+  Ejemplos de consultas:
+  - "capital de colombia" -> Busca la capital del país Colombia (Bogotá)
+  - "capital de florida" -> Busca la capital del estado Florida (Tallahassee)
+  - "aeropuertos en bogota" -> Busca aeropuertos en Bogotá
+  - "ciudad de medellin" -> Busca la ciudad Medellín
+  - "ciudades de antioquia" -> Busca ciudades del departamento Antioquia
+
+  El sistema intenta primero usar el LLM local (HuggingFace) para entender la intención,
+  y si falla, usa un sistema de fallback con pattern matching.
+}

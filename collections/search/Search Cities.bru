@@ -1,0 +1,24 @@
+meta {
+  name: Search Cities
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/search/cities?q=bogota
+  body: none
+  auth: none
+}
+
+params:query {
+  q: bogota
+}
+
+docs {
+  Busca ciudades usando Meilisearch. Cambia el parámetro 'q' para buscar diferentes ciudades.
+
+  Ejemplos:
+  - ?q=bogota
+  - ?q=medellin
+  - ?q=new york
+}

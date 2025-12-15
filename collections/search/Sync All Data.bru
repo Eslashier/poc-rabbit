@@ -1,0 +1,15 @@
+meta {
+  name: Sync All Data
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/search/sync-all
+  body: none
+  auth: none
+}
+
+docs {
+  Sincroniza todos los datos de PostgreSQL a Meilisearch (países, estados, ciudades y aeropuertos)
+}

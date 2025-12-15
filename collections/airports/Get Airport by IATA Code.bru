@@ -1,0 +1,20 @@
+meta {
+  name: Get Airport by IATA Code
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/airports/iata/BOG
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene un aeropuerto específico por su código IATA.
+
+  Ejemplos:
+  - /airports/iata/BOG (El Dorado, Bogotá)
+  - /airports/iata/JFK (John F. Kennedy, New York)
+  - /airports/iata/LAX (Los Angeles International)
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Sync Airports
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/search/sync-airports
+  body: none
+  auth: none
+}
+
+docs {
+  Sincroniza solo los aeropuertos de PostgreSQL a Meilisearch
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Get Cities by State
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/cities/state/2894
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene todas las ciudades de un estado/departamento específico.
+
+  Ejemplo: /cities/state/2894 (Ciudades de Antioquia, Colombia)
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Get Airports by City
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/airports/city/149237
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene todos los aeropuertos de una ciudad específica.
+
+  Ejemplo: /airports/city/149237 (Aeropuertos de Bogotá)
+}

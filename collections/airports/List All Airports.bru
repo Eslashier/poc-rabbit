@@ -1,0 +1,19 @@
+meta {
+  name: List All Airports
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/airports
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}
+
+docs {
+  Obtiene todos los aeropuertos desde PostgreSQL con sus relaciones (ciudad y país)
+}

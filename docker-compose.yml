@@ -1,13 +1,41 @@
 version: '3.8'
 
 services:
-  redis:
-    image: redis:7-alpine
+  postgres:
+    image: postgres:13
     ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=meilisearch_poc
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-d", "meilisearch_poc", "-U", "postgres"]
+      retries: 3
+      timeout: 5s
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.5
+    ports:
+      - "7700:7700"
+    environment:
+      - MEILI_ENV=development
+      - MEILI_MASTER_KEY=masterKey123
+      - MEILI_NO_ANALYTICS=true
     restart: unless-stopped
 
-volumes:
-  redis_data:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped

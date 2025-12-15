@@ -1,0 +1,24 @@
+meta {
+  name: Search States
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/search/states?q=antioquia
+  body: none
+  auth: none
+}
+
+params:query {
+  q: antioquia
+}
+
+docs {
+  Busca estados/departamentos usando Meilisearch. Cambia el parámetro 'q' para buscar diferentes estados.
+
+  Ejemplos:
+  - ?q=antioquia
+  - ?q=california
+  - ?q=cundinamarca
+}

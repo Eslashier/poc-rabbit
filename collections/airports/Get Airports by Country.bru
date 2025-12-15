@@ -1,0 +1,17 @@
+meta {
+  name: Get Airports by Country
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/airports/country/48
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene todos los aeropuertos de un país específico.
+
+  Ejemplo: /airports/country/48 (Aeropuertos de Colombia)
+}

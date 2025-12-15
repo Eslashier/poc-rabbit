@@ -1,0 +1,18 @@
+meta {
+  name: Get Cities by Country
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/cities/country/48
+  body: none
+  auth: none
+}
+
+docs {
+  Obtiene todas las ciudades de un país específico.
+
+  Ejemplo: /cities/country/48 (Ciudades de Colombia)
+  ADVERTENCIA: Puede devolver muchos datos dependiendo del país
+}
